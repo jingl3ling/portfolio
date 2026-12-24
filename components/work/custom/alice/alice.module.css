@@ -1,0 +1,122 @@
+/* Alice — dressed like her own store (alicestyles.me): ivory, near-black ink,
+   hairlines, a light Cormorant for display, Inter for everything else, and
+   one rust accent. The tokens below are copied from the store's stylesheet. */
+.page {
+  --al-ivory: #faf7f2;
+  --al-board: #f4efe8;
+  --al-ink: #1a1714;
+  --al-muted: #6b645c;
+  --al-accent: #b5532f;
+  --al-line: rgba(26, 23, 20, 0.11);
+  --al-line-strong: rgba(26, 23, 20, 0.24);
+
+  --al-serif: var(--font-cormorant), "Bodoni Moda", Georgia, serif;
+  --al-sans: var(--font-inter), system-ui, -apple-system, sans-serif;
+
+  background: var(--al-ivory);
+  color: var(--al-ink);
+  font: 400 1rem/1.65 var(--al-sans);
+  min-height: 100vh;
+  overflow-x: clip;
+}
+/* a solid strip behind the shared nav, so it stays readable over the video and pictures */
+.page::before {
+  content: ""; position: fixed; inset: 0 0 auto; z-index: 40;
+  height: calc(4.25rem + env(safe-area-inset-top, 0px)); background: var(--al-ivory);
+}
+.page :focus-visible { outline: 1.5px solid var(--al-accent); outline-offset: 3px; }
+.page ::selection { background: var(--al-ink); color: var(--al-ivory); }
+:where(.page) p { margin: 0; max-width: 36em; }
+
+.col {
+  width: 100%; max-width: 75rem; margin-inline: auto;
+  padding-left: max(1.5rem, env(safe-area-inset-left, 0px));
+  padding-right: max(1.5rem, env(safe-area-inset-right, 0px));
+}
+.h2 { margin: 0; font: 400 clamp(2.4rem, 4.4vw, 3.5rem)/1.05 var(--al-serif); letter-spacing: -0.015em; text-wrap: balance; }
+.split { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 2rem 4rem; }
+
+/* ---- hero ---- */
+.hero {
+  display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 3rem 4rem; align-items: end;
+  padding-top: 9rem; padding-bottom: 3.5rem;
+}
+.title { margin: 0; font: 400 clamp(6.5rem, 17vw, 14rem)/0.8 var(--al-serif); letter-spacing: -0.035em; }
+.dek { margin-top: 2.4rem; font-size: 1.2rem; line-height: 1.6; color: var(--al-muted); max-width: 30em; }
+.facts { margin: 0; border-bottom: 1px solid var(--al-line-strong); }
+.facts div { display: grid; grid-template-columns: 5.5rem minmax(0, 1fr); gap: 1rem; padding: 0.95rem 0; border-top: 1px solid var(--al-line-strong); }
+.facts dt { color: var(--al-accent); }
+.facts dd { margin: 0; }
+
+/* ---- the video ---- */
+.watch { padding-bottom: 7rem; }
+.video { display: block; width: 100%; height: auto; background: var(--al-ink); }
+.caption { margin-top: 1rem; color: var(--al-muted); max-width: none; }
+
+/* ---- the call, numbered the way the store does it ---- */
+.steps { list-style: none; margin: 0; padding: 0; }
+.steps li { display: grid; grid-template-columns: 3rem minmax(0, 1fr); padding: 1.6rem 0; border-top: 1px solid var(--al-line-strong); }
+.steps li:first-child { border-top: 0; padding-top: 0.3rem; }
+.stepNo { font: 400 1.75rem/1.2 var(--al-serif); color: var(--al-accent); }
+.steps h3 { margin: 0 0 0.35rem; font: 500 1.75rem/1.2 var(--al-serif); }
+.steps p { color: var(--al-muted); }
+
+/* ---- the live store ---- */
+.store { margin-top: 6rem; padding: 6rem 0; background: var(--al-board); }
+.storeHead { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1.5rem; margin-bottom: 2rem; }
+.button {
+  display: inline-block; padding: 1.1rem 2rem; background: var(--al-ink); color: var(--al-ivory);
+  font: 500 0.8rem/1 var(--al-sans); letter-spacing: 0.11em; text-transform: uppercase; transition: background 0.18s;
+}
+.button:hover { background: var(--al-accent); }
+.site { display: block; border: 1px solid var(--al-line-strong); transition: border-color 0.18s; }
+.site:hover { border-color: var(--al-accent); }
+.site img { display: block; width: 100%; height: auto; }
+
+/* ---- built from scratch, and the day as a line ---- */
+.scratch { padding-top: 7rem; padding-bottom: 7rem; }
+.prose { display: grid; gap: 1.2rem; font-size: 1.125rem; }
+.prose a { text-decoration: underline; text-decoration-color: var(--al-accent); text-underline-offset: 4px; }
+.prose a:hover { color: var(--al-accent); }
+.day { list-style: none; margin: 5rem 0 0; padding: 0; position: relative; height: 7rem; border-top: 1px solid var(--al-line-strong); }
+.day li { position: absolute; left: calc(var(--at) * 100%); top: 1.3rem; width: 11.5rem; color: var(--al-muted); font-size: 0.95rem; line-height: 1.5; }
+.day li:last-child { width: 19rem; }
+.day li::before { content: ""; position: absolute; top: calc(-1.3rem - 4px); left: 0; width: 7px; height: 7px; border-radius: 50%; background: var(--al-accent); }
+.day strong { display: block; font: 500 1.5rem/1.3 var(--al-serif); color: var(--al-ink); }
+
+/* ---- models and results ---- */
+.pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4rem; padding-bottom: 7rem; }
+.models { margin: 2rem 0 0; }
+.models div { padding: 1rem 0; border-top: 1px solid var(--al-line); }
+.models dt { font-weight: 500; }
+.models dd { margin: 0; color: var(--al-muted); }
+.note { margin-top: 2rem; color: var(--al-muted); }
+.scores { width: 100%; margin-top: 1.5rem; border-collapse: collapse; }
+.scores th { font-weight: 400; text-align: left; }
+.scores thead th { padding-bottom: 0.7rem; color: var(--al-muted); }
+.scores tbody tr { border-top: 1px solid var(--al-line); }
+.scores tbody th { padding-right: 1rem; }
+.scores tbody td { width: 6rem; padding: 0.7rem 0; font: 400 2.75rem/1.1 var(--al-serif); color: var(--al-muted); font-variant-numeric: lining-nums; }
+.scores tbody td:nth-child(2) { color: var(--al-accent); }
+.scores + .note { margin-top: 1.2rem; }
+
+/* ---- credits ---- */
+.credits { background: var(--al-board); padding: 5rem 0; }
+.credit { font: 400 1.75rem/1.35 var(--al-serif); max-width: 32em; }
+.stack { margin-top: 1.5rem; color: var(--al-muted); }
+
+/* ---- small screens ---- */
+@media (max-width: 860px) {
+  .hero, .split, .pair { grid-template-columns: minmax(0, 1fr); }
+  .hero { padding-top: 8.5rem; gap: 2.5rem; padding-bottom: 2.5rem; }
+  .title { font-size: 38vw; }
+  .dek { font-size: 1.1rem; margin-top: 1.8rem; }
+  .watch { padding-bottom: 4.5rem; }
+  .store { margin-top: 3.5rem; padding: 4.5rem 0; }
+  .scratch { padding-top: 4.5rem; padding-bottom: 4.5rem; }
+  .day { height: auto; margin-top: 3rem; border-top: 0; border-left: 1px solid var(--al-line-strong); display: grid; gap: 1.6rem; }
+  .day li, .day li:last-child { position: relative; left: 0; top: 0; width: auto; padding-left: 1.4rem; }
+  .day li::before { top: 0.8rem; left: -4px; }
+  .pair { padding-bottom: 4.5rem; }
+  .scores tbody td { width: 4.6rem; font-size: 2.4rem; }
+}

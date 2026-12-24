@@ -32,6 +32,35 @@ export interface Project {
 const allProjects: Project[] = [
   // ---------------- TECHNICAL ----------------
   {
+    slug: "alice",
+    title: "Alice",
+    track: "technical",
+    year: "2026",
+    role: "Team of 4 — outfit planning, ready-made looks & evaluation",
+    tagline:
+      "An AI stylist you video-call before an occasion: she builds outfits from real stores, shows the one you pick on you, and fills the cart. Built from scratch in a day at a Google Gemini hackathon.",
+    tags: ["Hackathon", "Gemini", "Live video", "Virtual try-on"],
+    thumbnail: "/img/alice-cover.webp",
+    media_type: "video",
+    image: "/img/alice-poster.jpg",
+    video: "/video/alice-demo.mp4",
+    embed: "https://alicestyles.me", // linked with a picture: the site refuses to be framed
+    overview:
+      "Alice is an AI stylist you video-call before an occasion. Tell her where you're going and what you want to spend, and she builds outfits from real products in real Shopify stores, talks you through them, puts the one you pick on a photo of you, and fills a cart you check out at the store. She began at a Google Gemini hackathon in New York on November 21, 2026. The concept is the same as Sasha's, but Alice is a separate project: everything was built from scratch that day.",
+    highlights: [
+      "Built from an empty repository in one day at the Gemini 4 NYC Hackathon, separately from Sasha.",
+      "Gemini 4 Live runs the call: it listens, watches the camera, speaks, and drives the page while Gemini 4 Hydrogen plans the outfits and picks each product.",
+      "Every look uses real products from stores such as Fashion Nova, Everlane, Steve Madden and Kith, with prices that add up under the budget.",
+      "Try-on images are checked by a second model before they're shown: same person, every piece present, or it's redone.",
+      "Across 22 test occasions, the outfit pipeline averaged 6.1 out of 10 against 5.1 for a single-call baseline, with no outfit over budget (the baseline had 21).",
+    ],
+    stack: ["Gemini 4 Live", "Gemini 4 Hydrogen", "Nano Banana 2.1", "Gemini Omni Flash", "Shop MCP", "LiveKit", "Tavus", "Node", "TypeScript"],
+    links: [{ label: "Live site", href: "https://alicestyles.me" }],
+    attribution:
+      "Built as a team with Mike Halpert, Soham Banerjee and Arjun Pillai. I worked on the outfits: planning, product picking, the critic, the ready-made looks and the evaluation.",
+    featured: true,
+  },
+  {
     slug: "sasha",
     title: "Sasha",
     track: "technical",
