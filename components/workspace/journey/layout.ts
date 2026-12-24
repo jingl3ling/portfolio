@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { mainProjects, moreProjects, type Project } from "@/lib/projects";
 import { buildSystem, SUN_RADIUS, type PlanetConfig } from "../explore/system";
 
 // The journey re-lays the same planets as the explorer, but along an outward
@@ -7,6 +8,40 @@ import { buildSystem, SUN_RADIUS, type PlanetConfig } from "../explore/system";
 // whip around the sun between every pair. Here neighbours are neighbours.
 
 export const JOURNEY_SUN_RADIUS = SUN_RADIUS * 1.5;
+
+// The second system: every project that isn't in the main one, around a star
+// of its own. It gets a single stop however many projects it holds, so the
+// journey stays the same length as projects are added.
+export const SECOND_CENTER = new THREE.Vector3(70, -10, -155);
+export const SECOND_STAR_RADIUS = 1.9;
+const SECOND_RINGS = [3, 5, 7]; // planets per orbit, inside out; further orbits hold as many as the last
+
+export interface SecondPlanet {
+  cfg: PlanetConfig;
+  radius: number;
+  orbit: number;
+  angle0: number;
+  omega: number; // shared by everything on the same orbit, so neighbours never catch up
+}
+
+function buildSecondSystem(configs: PlanetConfig[]): SecondPlanet[] {
+  const out: SecondPlanet[] = [];
+  for (let ring = 0, next = 0; next < configs.length; ring++) {
+    const onRing = configs.slice(next, next + SECOND_RINGS[Math.min(ring, SECOND_RINGS.length - 1)]);
+    const orbit = 6 + ring * 5;
+    onRing.forEach((cfg, i) =>
+      out.push({
+        cfg,
+        radius: 1.15,
+        orbit,
+        angle0: ring * 0.9 + (i / onRing.length) * Math.PI * 2,
+        omega: 0.07 / Math.pow(orbit / 6, 1.15),
+      })
+    );
+    next += onRing.length;
+  }
+  return out;
+}
 
 export interface JourneyPlanet {
   cfg: PlanetConfig;
@@ -32,7 +67,7 @@ export function turnOffset(v: THREE.Vector3, angle: number, out: THREE.Vector3):
   return out.set(v.x * c - v.z * s, v.y, v.x * s + v.z * c);
 }
 
-export type StationKind = "intro" | "sun" | "planet" | "outro";
+export type StationKind = "intro" | "sun" | "planet" | "second" | "outro";
 export type Side = "left" | "right";
 
 export interface Station {
@@ -49,6 +84,7 @@ export interface Station {
 
 export interface Journey {
   planets: JourneyPlanet[];
+  second: SecondPlanet[];
   stations: Station[];
 }
 
@@ -58,12 +94,13 @@ const UP = new THREE.Vector3(0, 1, 0);
 const OVERVIEW_SHIFT = 0.65;
 
 export function buildJourney(aspect: number, narrow: boolean): Journey {
-  const { planets: base } = buildSystem();
-  const techCount = base.filter((p) => p.project.track === "technical").length;
+  const { planets: all } = buildSystem();
+  const configsFor = (list: Project[]) => list.flatMap((p) => all.find((c) => c.project.slug === p.slug) ?? []);
+  const base = configsFor(mainProjects);
+  const second = buildSecondSystem(configsFor(moreProjects));
 
   const planets: JourneyPlanet[] = base.map((cfg, i) => {
-    // a gap before the entrepreneurship planets so the two tracks read as two regions
-    const orbit = 12 + i * 5.5 + (i >= techCount ? 7 : 0);
+    const orbit = 12 + i * 5.5;
     const angle = 0.4 + i * 0.9;
     return {
       cfg,
@@ -78,10 +115,10 @@ export function buildJourney(aspect: number, narrow: boolean): Journey {
   // Frame `body` from `camPos` so it lands beside the text panel instead of
   // behind it: nudge the look-at point sideways (desktop) or downward
   // (narrow screens, where the panel is a bottom sheet).
-  const frame = (camPos: THREE.Vector3, body: THREE.Vector3, panel: Side, shiftScale = 1): THREE.Vector3 => {
+  const frame = (camPos: THREE.Vector3, body: THREE.Vector3, panel: Side, shiftScale = 1, drop = 0.23): THREE.Vector3 => {
     const d = camPos.distanceTo(body);
     const target = body.clone();
-    if (narrow) return target.addScaledVector(UP, -0.23 * d); // lands the body in the free area above the sheet
+    if (narrow) return target.addScaledVector(UP, -drop * d); // lands the body in the free area above the sheet
     const forward = body.clone().sub(camPos).normalize();
     const right = new THREE.Vector3().crossVectors(forward, UP).normalize();
     const s = 0.186 * d * Math.min(aspect, 2) * shiftScale; // ~40% of the half-width, in world units at that distance
@@ -95,7 +132,7 @@ export function buildJourney(aspect: number, narrow: boolean): Journey {
   const origin = new THREE.Vector3();
   const stations: Station[] = [];
 
-  const introPos = new THREE.Vector3(0, 85, 155);
+  const introPos = new THREE.Vector3(0, 50, 92).multiplyScalar(narrow ? 1.6 : 1);
   stations.push({ kind: "intro", pos: introPos, target: frame(introPos, origin, "left", OVERVIEW_SHIFT), panel: "left" });
 
   const sunPos = new THREE.Vector3(0.25, 0.12, 1).normalize().multiplyScalar(JOURNEY_SUN_RADIUS * 6.2 * far);
@@ -142,8 +179,20 @@ export function buildJourney(aspect: number, narrow: boolean): Journey {
     });
   });
 
-  const outroPos = new THREE.Vector3(0, 105, 190);
-  stations.push({ kind: "outro", pos: outroPos, target: frame(outroPos, origin, "left", OVERVIEW_SHIFT), panel: "left" });
+  if (second.length) {
+    // seen from the main system's side, so the flight there runs straight out
+    const reach = Math.max(...second.map((p) => p.orbit));
+    const d = (reach + 3) * (narrow ? 4.8 : 2.5);
+    const toMain = new THREE.Vector3(-SECOND_CENTER.x, 0, -SECOND_CENTER.z).normalize();
+    const pos = SECOND_CENTER.clone()
+      .addScaledVector(toMain, d * 0.8)
+      .addScaledVector(UP, d * 0.6);
+    const panel: Side = planets.length % 2 === 0 ? "right" : "left";
+    stations.push({ kind: "second", pos, target: frame(pos, SECOND_CENTER, panel, 1, 0.34), panel });
+  }
 
-  return { planets, stations };
+  const outroPos = new THREE.Vector3(0, 62, 114).multiplyScalar(narrow ? 1.6 : 1);
+  stations.push({ kind: "outro", pos: outroPos, target: frame(outroPos, origin, "left", OVERVIEW_SHIFT, 0.31), panel: "left" });
+
+  return { planets, second, stations };
 }

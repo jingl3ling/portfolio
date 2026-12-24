@@ -179,17 +179,21 @@ export function dominantHue(img: HTMLImageElement): number | null {
   return (hue + 360) % 360;
 }
 
-// radial falloff, used additively for the sun's glow
-export function makeGlowTexture(): THREE.CanvasTexture {
+// the glow's colour from the centre outwards, as "r,g,b"
+const WARM_GLOW = ["255,226,170", "255,170,90", "255,120,60", "255,100,50"];
+export const COOL_GLOW = ["225,236,255", "130,175,255", "80,125,255", "60,100,255"];
+
+// radial falloff, used additively for a star's glow
+export function makeGlowTexture(rgb: string[] = WARM_GLOW): THREE.CanvasTexture {
   const s = 256;
   const canvas = document.createElement("canvas");
   canvas.width = canvas.height = s;
   const ctx = canvas.getContext("2d")!;
   const g = ctx.createRadialGradient(s / 2, s / 2, 0, s / 2, s / 2, s / 2);
-  g.addColorStop(0, "rgba(255,226,170,1)");
-  g.addColorStop(0.25, "rgba(255,170,90,0.45)");
-  g.addColorStop(0.6, "rgba(255,120,60,0.12)");
-  g.addColorStop(1, "rgba(255,100,50,0)");
+  g.addColorStop(0, `rgba(${rgb[0]},1)`);
+  g.addColorStop(0.25, `rgba(${rgb[1]},0.45)`);
+  g.addColorStop(0.6, `rgba(${rgb[2]},0.12)`);
+  g.addColorStop(1, `rgba(${rgb[3]},0)`);
   ctx.fillStyle = g;
   ctx.fillRect(0, 0, s, s);
   const tex = new THREE.CanvasTexture(canvas);

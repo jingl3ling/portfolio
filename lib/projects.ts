@@ -377,5 +377,13 @@ export const experiments: Experiment[] = [
 // What the site shows: the journey, the explorer, the work list and the case-study routes all read this.
 export const projects: Project[] = allProjects.filter((p) => !p.hidden);
 
+// The home page's main solar system, in the order you travel through it. To
+// swap a project in or out, edit this list. Every other project, new ones
+// included, shows up in the second system by itself.
+const MAIN_SYSTEM = ["alice", "sasha", "althy", "heartbeat-glowing-heart", "hermesday", "buzz"];
+
+export const mainProjects: Project[] = MAIN_SYSTEM.flatMap((slug) => projects.find((p) => p.slug === slug) ?? []);
+export const moreProjects: Project[] = projects.filter((p) => !MAIN_SYSTEM.includes(p.slug));
+
 export const getProject = (slug: string) => projects.find((p) => p.slug === slug);
 export const byTrack = (track: Track) => projects.filter((p) => p.track === track);

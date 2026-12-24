@@ -2,20 +2,44 @@
 
 import { useEffect, useMemo, useRef } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
-import { Line, Stars } from "@react-three/drei";
+import { Html, Line, Stars } from "@react-three/drei";
 import * as THREE from "three";
-import { makeGlowTexture } from "../explore/textures";
+import { COOL_GLOW, makeGlowTexture } from "../explore/textures";
 import { usePlanetSurface } from "../explore/surface";
-import { JOURNEY_SUN_RADIUS, planetPosition, turnOffset, type Journey, type JourneyPlanet } from "./layout";
+import {
+  JOURNEY_SUN_RADIUS,
+  SECOND_CENTER,
+  SECOND_STAR_RADIUS,
+  planetPosition,
+  turnOffset,
+  type Journey,
+  type JourneyPlanet,
+  type SecondPlanet,
+} from "./layout";
 
 interface Props {
   journey: Journey;
   rootRef: React.RefObject<HTMLDivElement | null>;
   reduced: boolean;
   lowPower: boolean;
+  atSecond: boolean; // the second system is the station on screen
+  showLabels: boolean; // name its planets in the scene (wide screens; phones have only the list)
+  highlighted: string | null; // slug of the second-system project being pointed at
+  onHighlight: (slug: string | null) => void;
+  onOpen: (slug: string) => void;
 }
 
-export default function JourneyScene({ journey, rootRef, reduced, lowPower }: Props) {
+export default function JourneyScene({
+  journey,
+  rootRef,
+  reduced,
+  lowPower,
+  atSecond,
+  showLabels,
+  highlighted,
+  onHighlight,
+  onOpen,
+}: Props) {
   const camera = useThree((s) => s.camera);
 
   // The camera and its look-at point each follow a smooth curve through the
@@ -65,7 +89,7 @@ export default function JourneyScene({ journey, rootRef, reduced, lowPower }: Pr
 
     // Re-aim every planet station at its planet's current position, so the
     // camera orbits along with the world it's parked at. The curves read their
-    // control points live, and rebuilding 14 of them per frame is trivial.
+    // control points live, and rebuilding them every frame is trivial.
     const { planet, off } = scratch.current;
     journey.stations.forEach((s, i) => {
       if (s.planetIndex === undefined || !s.relPos || !s.relTarget) return;
@@ -98,7 +122,19 @@ export default function JourneyScene({ journey, rootRef, reduced, lowPower }: Pr
     const u = (i + g) / last;
 
     curves.pos.getPoint(u, p.current);
-    curves.target.getPoint(u, t.current);
+    // The two systems are far apart with only empty sky between them, so on the
+    // flights to and from the second one the view stays on it: turned towards it
+    // early on the way out, and held on it while pulling back on the way home.
+    const look =
+      journey.stations[i + 1].kind === "second"
+        ? THREE.MathUtils.smootherstep(g, 0, 0.45)
+        : journey.stations[i].kind === "second"
+          ? THREE.MathUtils.smootherstep(g, 0.4, 1)
+          : g;
+    curves.target.getPoint((i + look) / last, t.current);
+    // the long flight out to the second system arcs over the main one, so it
+    // can't clip the sun or a planet on the way
+    if (journey.stations[i + 1].kind === "second") p.current.y += Math.sin(g * Math.PI) * 16;
     camera.position.copy(p.current);
     // a slow, tiny float so a parked camera never looks frozen — scaled by how
     // far we are from what we're looking at, so close-ups and the far views
@@ -127,36 +163,59 @@ export default function JourneyScene({ journey, rootRef, reduced, lowPower }: Pr
     <>
       {/* little fill: the side turned away from the sun should fall into shadow */}
       <ambientLight intensity={0.24} />
-      <pointLight position={[0, 0, 0]} intensity={3.6} decay={0} color="#fff0dc" />
+      {/* each star lights only its own system: the distances cut off between the two */}
+      <pointLight position={[0, 0, 0]} intensity={3.6} decay={0} distance={135} color="#fff0dc" />
+      <pointLight position={SECOND_CENTER} intensity={3.6} decay={0} distance={75} color="#e6eeff" />
       <group ref={stars}>
         <Stars radius={320} depth={160} count={lowPower ? 2500 : 6000} factor={5} fade speed={reduced ? 0 : 0.3} />
       </group>
 
-      <Sun />
+      <Star radius={JOURNEY_SUN_RADIUS} color="#ffd9a0" />
       {journey.planets.map((jp) => (
         <group key={jp.cfg.project.slug}>
           <OrbitRing radius={jp.orbit} opacity={ringOpacity} />
           <Planet jp={jp} time={time} />
         </group>
       ))}
+
+      {journey.second.length > 0 && (
+        <group position={SECOND_CENTER}>
+          <Star radius={SECOND_STAR_RADIUS} color="#dbe8ff" glowColors={COOL_GLOW} />
+          {[...new Set(journey.second.map((sp) => sp.orbit))].map((orbit) => (
+            <OrbitRing key={orbit} radius={orbit} opacity={ringOpacity} />
+          ))}
+          {journey.second.map((sp) => (
+            <SecondWorld
+              key={sp.cfg.project.slug}
+              sp={sp}
+              time={time}
+              live={atSecond}
+              labelled={atSecond && showLabels}
+              highlighted={highlighted === sp.cfg.project.slug}
+              onHover={onHighlight}
+              onOpen={onOpen}
+            />
+          ))}
+        </group>
+      )}
     </>
   );
 }
 
-function Sun() {
-  const glow = useMemo(() => makeGlowTexture(), []);
+function Star({ radius, color, glowColors }: { radius: number; color: string; glowColors?: string[] }) {
+  const glow = useMemo(() => makeGlowTexture(glowColors), [glowColors]);
   useEffect(() => () => glow.dispose(), [glow]);
   return (
     <group>
       <mesh>
-        <sphereGeometry args={[JOURNEY_SUN_RADIUS, 64, 64]} />
-        <meshBasicMaterial color="#ffd9a0" />
+        <sphereGeometry args={[radius, 64, 64]} />
+        <meshBasicMaterial color={color} />
       </mesh>
-      <sprite scale={[JOURNEY_SUN_RADIUS * 5.4, JOURNEY_SUN_RADIUS * 5.4, 1]}>
+      <sprite scale={[radius * 5.4, radius * 5.4, 1]}>
         <spriteMaterial map={glow} blending={THREE.AdditiveBlending} depthWrite={false} transparent opacity={0.7} />
       </sprite>
       {/* a second, much wider and fainter halo — just enough that the light seems to reach into the system */}
-      <sprite scale={[JOURNEY_SUN_RADIUS * 12, JOURNEY_SUN_RADIUS * 12, 1]}>
+      <sprite scale={[radius * 12, radius * 12, 1]}>
         <spriteMaterial map={glow} blending={THREE.AdditiveBlending} depthWrite={false} transparent opacity={0.07} />
       </sprite>
     </group>
@@ -204,6 +263,75 @@ function Planet({ jp, time }: { jp: JourneyPlanet; time: React.RefObject<{ t: nu
           <ringGeometry args={[radius * 1.45, radius * 2.15, 96]} />
           <meshBasicMaterial color={`hsl(${hue}, 45%, 70%)`} transparent opacity={0.42} side={THREE.DoubleSide} depthWrite={false} />
         </mesh>
+      )}
+    </group>
+  );
+}
+
+// The second system's worlds are small and seen together, so each one is a
+// link in its own right: hovering names it (and lights up its row in the
+// list), clicking opens its case study.
+function SecondWorld({
+  sp,
+  time,
+  labelled,
+  live,
+  highlighted,
+  onHover,
+  onOpen,
+}: {
+  sp: SecondPlanet;
+  time: React.RefObject<{ t: number }>;
+  labelled: boolean;
+  live: boolean; // the journey is parked here; from anywhere else these are only scenery
+  highlighted: boolean;
+  onHover: (slug: string | null) => void;
+  onOpen: (slug: string) => void;
+}) {
+  const { cfg, radius, orbit, angle0, omega } = sp;
+  const { slug, title } = cfg.project;
+  const group = useRef<THREE.Group>(null);
+  const body = useRef<THREE.Mesh>(null);
+  const { map, hue } = usePlanetSurface(cfg.seed, cfg.hue, cfg.project.thumbnail, cfg.tone);
+
+  useFrame((_, delta) => {
+    const g = group.current;
+    if (!g) return;
+    const a = angle0 + omega * time.current.t;
+    g.position.set(Math.cos(a) * orbit, cfg.yOff, Math.sin(a) * orbit);
+    g.scale.setScalar(THREE.MathUtils.lerp(g.scale.x, highlighted ? 1.4 : 1, 1 - Math.exp(-delta * 8)));
+    if (body.current) body.current.rotation.y += delta * cfg.spin;
+  });
+
+  return (
+    <group ref={group}>
+      <mesh
+        ref={body}
+        onClick={live ? (e) => e.delta < 4 && onOpen(slug) : undefined}
+        onPointerOver={live ? () => onHover(slug) : undefined}
+        onPointerOut={live ? () => onHover(null) : undefined}
+      >
+        <sphereGeometry args={[radius, 48, 32]} />
+        <meshStandardMaterial map={map} roughness={0.95} metalness={0} />
+      </mesh>
+      {cfg.ring && (
+        <mesh rotation={[Math.PI / 2.25, 0.25, 0]}>
+          <ringGeometry args={[radius * 1.45, radius * 2.15, 96]} />
+          <meshBasicMaterial color={`hsl(${hue}, 45%, 70%)`} transparent opacity={0.42} side={THREE.DoubleSide} depthWrite={false} />
+        </mesh>
+      )}
+      {labelled && (
+        // hidden from screen readers: the list beside it has the same names, as links
+        <Html center position={[0, radius + 0.9, 0]} style={{ pointerEvents: "none" }} zIndexRange={[4, 0]}>
+          <div
+            aria-hidden
+            className={`whitespace-nowrap font-display text-[13px] leading-none text-white transition-opacity duration-300 [text-shadow:0_1px_8px_rgba(0,0,0,0.9)] ${
+              highlighted ? "opacity-100" : "opacity-65"
+            }`}
+          >
+            {title}
+          </div>
+        </Html>
       )}
     </group>
   );
