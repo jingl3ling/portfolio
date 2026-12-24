@@ -18,6 +18,8 @@
   min-height: 100vh;
   overflow-x: clip;
 }
+/* a solid strip behind the shared nav: its white text would vanish over the pink sections */
+.page::before { content: ""; position: fixed; inset: 0 0 auto; height: calc(4.25rem + env(safe-area-inset-top, 0px)); background: var(--al-oxblood); z-index: 40; }
 .page :focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
 .page ::selection { background: var(--al-butter); color: var(--al-oxblood); }
 :where(.page) p { margin: 0; max-width: 34em; }
