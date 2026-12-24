@@ -14,7 +14,7 @@ export interface Tone {
 // hue and the track's default. Althy's theme is baby blue.
 const THEMES: Record<string, { hue: number } & Tone> = {
   // lighting brightens the surface, so the bands sit darker than #89CFF0 itself
-  alice: { hue: 345, sat: 62, light: 42 }, // burgundy, like its case study
+  alice: { hue: 34, sat: 32, light: 62 }, // warm ivory, like her store
   althy: { hue: 201, sat: 82, light: 62 },
 };
 

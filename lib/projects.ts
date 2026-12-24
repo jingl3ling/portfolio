@@ -40,7 +40,7 @@ const allProjects: Project[] = [
     tagline:
       "An AI stylist you video-call before an occasion: she builds outfits from real stores, shows the one you pick on you, and fills the cart. Built from scratch in a day at a Google Gemini hackathon.",
     tags: ["Hackathon", "Gemini", "Live video", "Virtual try-on"],
-    thumbnail: "/img/alice-cover.png",
+    thumbnail: "/img/alice-cover.webp",
     media_type: "video",
     image: "/img/alice-poster.jpg",
     video: "/video/alice-demo.mp4",
