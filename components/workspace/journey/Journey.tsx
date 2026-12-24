@@ -3,10 +3,12 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { Canvas } from "@react-three/fiber";
 import ImmersiveTheme from "@/components/ImmersiveTheme";
 import Reveal from "@/components/Reveal";
 import JourneyScene from "./JourneyScene";
+import type { Project } from "@/lib/projects";
 import { buildJourney, type Side, type Station } from "./layout";
 
 const CONTACT = [
@@ -19,6 +21,8 @@ export default function Journey() {
   const rootRef = useRef<HTMLDivElement>(null);
   const [ready, setReady] = useState(false);
   const [active, setActive] = useState(0);
+  const [highlighted, setHighlighted] = useState<string | null>(null); // second-system project under the pointer, in the list or the sky
+  const router = useRouter();
   const scrub = useRef<{ id: number; last: number; x: number; y: number; dragging: boolean } | null>(null); // a drag along the progress bar
 
   const { reduced, lowPower } = useMemo(
@@ -77,6 +81,8 @@ export default function Journey() {
       const h = hash.replace(/^#/, "");
       if (!h || h === "top") return 0;
       if (h === "work") return journey.stations.findIndex((s) => s.kind === "planet"); // the nav's "Work"
+      // the second system's projects share one stop
+      if (journey.second.some((p) => p.cfg.project.slug === h)) return journey.stations.findIndex((s) => s.kind === "second");
       return journey.stations.findIndex((s) => stationId(s, journey) === h);
     },
     [journey]
@@ -135,16 +141,22 @@ export default function Journey() {
       ? "Start"
       : s.kind === "sun"
         ? "About me"
-        : s.kind === "outro"
-          ? "Contact"
-          : journey.planets[s.planetIndex!].cfg.project.title;
+        : s.kind === "second"
+          ? "More projects"
+          : s.kind === "outro"
+            ? "Contact"
+            : journey.planets[s.planetIndex!].cfg.project.title;
+
+  const atSecond = journey.stations[active]?.kind === "second";
 
   return (
     <>
       <ImmersiveTheme accent="#8ec5ff" bg="#03040a" />
       <div aria-hidden className="fixed inset-0 bg-[#03040a]" />
 
-      <div className={`fixed inset-0 transition-opacity duration-1000 ${ready ? "opacity-100" : "opacity-0"}`}>
+      <div
+        className={`fixed inset-0 transition-opacity duration-1000 ${atSecond && highlighted ? "cursor-pointer" : ""} ${ready ? "opacity-100" : "opacity-0"}`}
+      >
         <Canvas
           camera={{ position: journey.stations[0].pos, fov: 50, near: 0.1, far: 1500 }}
           dpr={[1, lowPower ? 1.5 : 1.75]}
@@ -152,7 +164,17 @@ export default function Journey() {
           onCreated={() => requestAnimationFrame(() => setReady(true))}
         >
           <color attach="background" args={["#03040a"]} />
-          <JourneyScene journey={journey} rootRef={rootRef} reduced={reduced} lowPower={lowPower} />
+          <JourneyScene
+            journey={journey}
+            rootRef={rootRef}
+            reduced={reduced}
+            lowPower={lowPower}
+            atSecond={atSecond}
+            showLabels={!shape.narrow}
+            highlighted={atSecond ? highlighted : null}
+            onHighlight={setHighlighted}
+            onOpen={(slug) => router.push(`/work/${slug}`)}
+          />
         </Canvas>
       </div>
 
@@ -220,13 +242,20 @@ export default function Journey() {
       </nav>
 
       {/* the scroll track: one full-height section per station; the canvas is
-          fixed behind, so these only carry the text */}
-      <div ref={rootRef} className="relative z-10">
+          fixed behind, so these only carry the text (and let the pointer through to it) */}
+      <div ref={rootRef} className="pointer-events-none relative z-10">
         {journey.stations.map((s, i) => (
           <Section key={i} id={stationId(s, journey)} side={s.panel}>
             {s.kind === "intro" && <Intro />}
             {s.kind === "sun" && <About />}
             {s.kind === "planet" && <ProjectCard jp={journey.planets[s.planetIndex!]} />}
+            {s.kind === "second" && (
+              <SecondSystem
+                projects={journey.second.map((sp) => sp.cfg.project)}
+                highlighted={highlighted}
+                onHighlight={setHighlighted}
+              />
+            )}
             {s.kind === "outro" && <Outro />}
           </Section>
         ))}
@@ -248,6 +277,7 @@ function stationUnder(bar: HTMLElement, x: number, y: number) {
 function stationId(s: Station, journey: ReturnType<typeof buildJourney>) {
   if (s.kind === "intro") return "top";
   if (s.kind === "sun") return "about";
+  if (s.kind === "second") return "more";
   if (s.kind === "outro") return "contact";
   return journey.planets[s.planetIndex!].cfg.project.slug;
 }
@@ -339,10 +369,75 @@ function ProjectCard({ jp }: { jp: ReturnType<typeof buildJourney>["planets"][nu
   );
 }
 
+// Everything outside the main system, on one card: one line per project, each
+// straight to its case study. Past the card's height the list scrolls inside it.
+function SecondSystem({
+  projects,
+  highlighted,
+  onHighlight,
+}: {
+  projects: Project[];
+  highlighted: string | null;
+  onHighlight: (slug: string | null) => void;
+}) {
+  const list = useRef<HTMLUListElement>(null);
+  // Lenis takes over the wheel everywhere; hand it back only when the list has
+  // something to scroll, so the page still glides past a short one
+  const [overflowing, setOverflowing] = useState(false);
+  useEffect(() => {
+    const el = list.current;
+    if (!el) return;
+    const ro = new ResizeObserver(() => setOverflowing(el.scrollHeight > el.clientHeight + 1));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [projects.length]);
+
+  return (
+    <>
+      <p className="mono-label">The second system</p>
+      <h2 className="display mt-2 text-2xl md:text-3xl">More projects</h2>
+      <ul
+        ref={list}
+        data-lenis-prevent={overflowing ? "" : undefined}
+        className="-mx-3 mt-3 max-h-[42svh] overflow-y-auto md:mt-4 md:max-h-[58svh]"
+      >
+        {projects.map((p) => (
+          <li key={p.slug}>
+            <Link
+              href={`/work/${p.slug}`}
+              data-cursor
+              onPointerEnter={() => onHighlight(p.slug)}
+              onPointerLeave={() => onHighlight(null)}
+              onFocus={() => onHighlight(p.slug)}
+              onBlur={() => onHighlight(null)}
+              className={`flex min-h-11 items-center justify-between gap-4 rounded-lg px-3 py-1.5 transition-colors ${
+                highlighted === p.slug ? "bg-white/10" : ""
+              }`}
+            >
+              <span className="min-w-0">
+                <span className="block truncate">{p.title}</span>
+                <span className="hidden truncate text-sm text-muted md:block">{p.tags.slice(0, 2).join(" · ")}</span>
+              </span>
+              <span className="mono-label shrink-0">
+                {p.award && (
+                  <span className="mr-2 text-accent" title={p.award}>
+                    ★
+                  </span>
+                )}
+                {p.year}
+              </span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </>
+  );
+}
+
 function Outro() {
   return (
     <>
-      <p className="mono-label">The whole system</p>
+      <p className="mono-label">Both systems</p>
       <h2 className="display mt-2 text-3xl">Let&apos;s build something.</h2>
       <p className="mt-3 leading-relaxed text-muted">
         That&apos;s everything in orbit so far — there&apos;s plenty of empty space left on the map.
