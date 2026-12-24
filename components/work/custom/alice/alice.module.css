@@ -1,0 +1,157 @@
+/* Alice — a runway campaign: oxblood and powder pink, a butter-yellow tape
+   measure for the one-day build, and towering condensed capitals. Kept well
+   away from Sasha's ivory magazine, because they are separate projects. */
+.page {
+  --al-oxblood: #3d0814;
+  --al-wine: #5a0f20;
+  --al-pink: #f6c3cf;
+  --al-butter: #f5dc7c;
+  --al-satin: #fffafa;
+  --al-soft: #dfa3b0; /* secondary text on oxblood */
+
+  --al-display: var(--font-six-caps), "Haettenschweiler", Impact, sans-serif;
+  --al-sans: var(--font-jost), "Futura", "Century Gothic", sans-serif;
+
+  background: var(--al-oxblood);
+  color: var(--al-pink);
+  font: 400 1.125rem/1.55 var(--al-sans);
+  min-height: 100vh;
+  overflow-x: clip;
+}
+.page :focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
+.page ::selection { background: var(--al-butter); color: var(--al-oxblood); }
+:where(.page) p { margin: 0; max-width: 34em; }
+
+.col {
+  width: 100%; max-width: 75rem; margin-inline: auto;
+  padding-left: max(1.5rem, env(safe-area-inset-left, 0px));
+  padding-right: max(1.5rem, env(safe-area-inset-right, 0px));
+}
+.h2 {
+  margin: 0; font: 400 clamp(4.5rem, 11vw, 9rem)/0.9 var(--al-display);
+  text-transform: uppercase; text-wrap: balance;
+}
+
+/* ---- hero ---- */
+.hero { padding-top: 8.5rem; padding-bottom: 4rem; }
+.title {
+  margin: 0; font: 400 clamp(17rem, 43vw, 40rem)/0.86 var(--al-display);
+  text-transform: uppercase; display: flex; justify-content: space-between;
+}
+.heroFoot { display: flex; justify-content: space-between; align-items: flex-start; gap: 3rem; margin-top: 3.2rem; }
+.dek { font-size: clamp(1.3rem, 2.2vw, 1.75rem); line-height: 1.35; max-width: 25em; }
+
+.tag {
+  position: relative; flex: none; width: 17rem;
+  padding: 3.4rem 1.5rem 1.5rem; margin-top: -0.5rem;
+  background: var(--al-butter); color: var(--al-oxblood);
+  clip-path: polygon(22% 0, 78% 0, 100% 15%, 100% 100%, 0 100%, 0 15%);
+  transform-origin: 50% 0; transform: rotate(5deg);
+  animation: al-swing 2.4s ease-out 0.3s backwards;
+  font-size: 1rem; line-height: 1.4;
+}
+.tag::before { /* the eyelet */
+  content: ""; position: absolute; top: 1.1rem; left: 50%; width: 1.1rem; height: 1.1rem; margin-left: -0.55rem;
+  border-radius: 50%; background: var(--al-oxblood);
+}
+.tagTitle { font: 400 3.4rem/0.95 var(--al-display); text-transform: uppercase; margin-bottom: 0.7rem; }
+@keyframes al-swing {
+  0% { transform: rotate(-13deg); }
+  30% { transform: rotate(14deg); }
+  55% { transform: rotate(0deg); }
+  78% { transform: rotate(8deg); }
+  100% { transform: rotate(5deg); }
+}
+
+/* ---- the video ---- */
+.watch { background: var(--al-pink); color: var(--al-oxblood); padding: 5rem 0 6rem; }
+.watchNote { margin-top: 1rem; font-size: 1.3rem; line-height: 1.45; }
+.video { display: block; width: 100%; height: auto; margin-top: 2rem; background: #000; }
+
+/* ---- the five looks ---- */
+.looks { padding-top: 6.5rem; padding-bottom: 6.5rem; }
+.looks ol { list-style: none; margin: 3rem 0 0; padding: 0; }
+.looks li {
+  display: grid; grid-template-columns: 7rem minmax(0, 1fr) minmax(0, 1.15fr); gap: 2rem; align-items: center;
+  border-top: 1px solid var(--al-wine); padding: 1.4rem 0;
+}
+.lookNo { font: 400 7rem/0.9 var(--al-display); color: var(--al-butter); }
+.looks h3 { margin: 0; font: 400 clamp(1.5rem, 2.8vw, 2.2rem)/1.15 var(--al-sans); }
+.looks li p { color: var(--al-soft); }
+
+/* ---- built from scratch, and the tape measure ---- */
+.scratch { background: var(--al-wine); padding-top: 6rem; }
+.scratchText { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 3rem; margin: 2.2rem 0 4.5rem; font-size: 1.3rem; line-height: 1.5; }
+.scratchText a { text-decoration: underline; text-underline-offset: 4px; }
+.scratchText a:hover { color: var(--al-butter); }
+.tape { background: var(--al-butter); color: var(--al-oxblood); overflow: hidden; }
+.tapeIn { padding-bottom: 2.4rem; }
+.hours {
+  display: flex; justify-content: space-between; height: 5.4rem;
+  /* long tick on the hour, short tick every ten minutes */
+  background:
+    repeating-linear-gradient(90deg, currentColor 0 2px, transparent 2px calc((100% - 2px) / 8)) 0 0 / 100% 2.4rem no-repeat,
+    repeating-linear-gradient(90deg, currentColor 0 1px, transparent 1px calc((100% - 2px) / 48)) 0 0 / 100% 1.1rem no-repeat;
+}
+.hours span { width: 0; padding-left: 0.5rem; font: 400 2.6rem/1 var(--al-display); padding-top: 1.7rem; white-space: nowrap; }
+.hours span:last-child { padding-left: 0; direction: rtl; }
+.marks { list-style: none; margin: 0; padding: 0; position: relative; height: 6.5rem; }
+.marks li {
+  position: absolute; left: calc(var(--at) * 100%); top: 0; width: 12rem; padding-left: 0.8rem;
+  border-left: 2px solid var(--al-oxblood); font-size: 1rem; line-height: 1.35;
+}
+.marks li:last-child { width: 18rem; }
+.marks strong { display: block; font-weight: 600; }
+
+/* ---- care label and scores ---- */
+.inside {
+  display: grid; grid-template-columns: minmax(0, 25rem) minmax(0, 1fr); gap: 5rem; align-items: start;
+  padding-top: 7rem; padding-bottom: 7rem;
+}
+.label {
+  background: var(--al-satin); color: var(--al-oxblood); padding: 2.4rem 2rem;
+  outline: 2px dashed var(--al-soft); outline-offset: -0.7rem; /* the stitching */
+}
+.labelTitle { margin: 0 0 1.2rem; font: 400 4rem/0.95 var(--al-display); text-transform: uppercase; }
+.label dl { margin: 0; font-size: 1rem; line-height: 1.4; }
+.label dl div + div { margin-top: 1rem; }
+.label dt { font-weight: 600; }
+.label dd { margin: 0; }
+.scores > p { margin-top: 1.6rem; }
+.scores table { width: 100%; margin-top: 2rem; border-collapse: collapse; }
+.scores th { font-weight: 400; text-align: left; }
+.scores thead th { padding-bottom: 0.6rem; color: var(--al-soft); }
+.scores tbody tr { border-top: 1px solid var(--al-wine); }
+.scores tbody th { padding-right: 1rem; }
+.scores tbody td { width: 7.5rem; padding: 0.9rem 0 0.6rem; font: 400 5rem/0.9 var(--al-display); color: var(--al-soft); }
+.scores tbody td:nth-child(2) { color: var(--al-butter); }
+.scores .fine { margin-top: 1rem; color: var(--al-soft); font-size: 1rem; }
+
+/* ---- credits ---- */
+.credits { background: var(--al-pink); color: var(--al-oxblood); padding: 4rem 0 5rem; }
+.credits p { max-width: 40em; }
+.credits p:first-child { font-size: 1.3rem; line-height: 1.45; }
+.stack { margin-top: 1.4rem !important; font-size: 1rem; }
+.stack span { font-weight: 600; }
+
+/* ---- small screens ---- */
+@media (max-width: 860px) {
+  .hero { padding-top: 7.5rem; padding-bottom: 3.5rem; }
+  .title { font-size: 86vw; }
+  .heroFoot { flex-direction: column; gap: 2.4rem; margin-top: 1.8rem; }
+  .tag { margin: 0 0 0 auto; }
+  .watch { padding: 3.5rem 0 4rem; }
+  .looks, .inside { padding-top: 4.5rem; padding-bottom: 4.5rem; }
+  .looks li { grid-template-columns: 3.6rem minmax(0, 1fr); gap: 0.4rem 1rem; align-items: start; }
+  .lookNo { font-size: 5rem; grid-row: span 2; }
+  .scratch { padding-top: 4.5rem; }
+  .scratchText { grid-template-columns: 1fr; gap: 1.2rem; font-size: 1.15rem; margin-bottom: 3rem; }
+  .marks { height: auto; display: grid; gap: 1rem; }
+  .marks li, .marks li:last-child { position: static; width: auto; }
+  .inside { grid-template-columns: minmax(0, 1fr); gap: 4rem; }
+  .scores tbody td { width: 5rem; font-size: 4rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tag { animation: none; }
+}
