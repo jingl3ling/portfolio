@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import type { CSSProperties } from "react";
 import { Jost, Six_Caps } from "next/font/google";
@@ -101,12 +102,31 @@ export default function AlicePage({ project }: { project: Project }) {
               className={s.video}
               src={project.video}
               poster={project.image}
+              width={1920}
+              height={928}
               controls
               playsInline
               preload="metadata"
               aria-label="Screen recording of Alice, the AI stylist"
             />
           </div>
+        </section>
+
+        <section className={`${s.col} ${s.visit}`} aria-labelledby="al-visit">
+          <h2 id="al-visit" className={s.h2}>
+            Step into the boutique
+          </h2>
+          {/* a linked picture, not an iframe: the site refuses to be framed (frame-ancestors 'none') */}
+          <a className={s.site} href={project.embed} target="_blank" rel="noreferrer" data-cursor>
+            <Image
+              src="/img/alice-site.jpg"
+              alt="Alice’s shop page: “Styled live, from real stores”, a Talk to Alice button, and a menu of occasions to shop by."
+              width={1211}
+              height={636}
+              sizes="(min-width: 1200px) 1152px, 100vw"
+            />
+            <span className={s.siteCta}>Visit alicestyles.me ↗</span>
+          </a>
         </section>
 
         <section className={`${s.col} ${s.looks}`} aria-labelledby="al-looks">

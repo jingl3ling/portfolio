@@ -68,6 +68,18 @@
 .watchNote { margin-top: 1rem; font-size: 1.3rem; line-height: 1.45; }
 .video { display: block; width: 100%; height: auto; margin-top: 2rem; background: #000; }
 
+/* ---- the live site ---- */
+.visit { padding-top: 6.5rem; }
+.site { position: relative; display: block; margin-top: 2rem; }
+.site img { display: block; width: 100%; height: auto; }
+.siteCta {
+  position: absolute; left: 0; bottom: 0; padding: 0.9rem 2rem 0.7rem;
+  background: var(--al-butter); color: var(--al-oxblood);
+  font: 400 clamp(2.6rem, 5vw, 4.2rem)/1 var(--al-display); text-transform: uppercase;
+  transition: background 0.2s;
+}
+.site:hover .siteCta { background: var(--al-satin); }
+
 /* ---- the five looks ---- */
 .looks { padding-top: 6.5rem; padding-bottom: 6.5rem; }
 .looks ol { list-style: none; margin: 3rem 0 0; padding: 0; }
@@ -141,6 +153,8 @@
   .heroFoot { flex-direction: column; gap: 2.4rem; margin-top: 1.8rem; }
   .tag { margin: 0 0 0 auto; }
   .watch { padding: 3.5rem 0 4rem; }
+  .visit { padding-top: 4.5rem; }
+  .siteCta { position: static; display: block; padding: 0.8rem 1.2rem 0.6rem; }
   .looks, .inside { padding-top: 4.5rem; padding-bottom: 4.5rem; }
   .looks li { grid-template-columns: 3.6rem minmax(0, 1fr); gap: 0.4rem 1rem; align-items: start; }
   .lookNo { font-size: 5rem; grid-row: span 2; }
