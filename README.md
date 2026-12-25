@@ -20,6 +20,17 @@ You can start editing the page by modifying `app/page.tsx`. The page auto-update
 
 This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
 
+## Testing
+
+Component tests use [Vitest](https://vitest.dev) and [React Testing Library](https://testing-library.com/docs/react-testing-library/intro/), and live in `__tests__/`.
+
+```bash
+npm test          # runs the tests, then runs them again each time you save (press q to quit)
+npm run test:run  # runs them once
+```
+
+Start with `__tests__/MistDemo.test.tsx`, a commented example.
+
 ## Learn More
 
 To learn more about Next.js, take a look at the following resources:
