@@ -15,6 +15,7 @@ const CONTACT = [
   { label: "Email", href: "mailto:jinghuang809@gmail.com", note: "jinghuang809@gmail.com" },
   { label: "LinkedIn", href: "https://www.linkedin.com/in/jinghuang2022/", note: "Jing Huang" },
   { label: "GitHub", href: "https://github.com/jingl3ling", note: "jingl3ling" },
+  { label: "Resume", href: "/Resume.pdf", note: "PDF" },
 ];
 
 export default function Journey() {
@@ -447,7 +448,7 @@ function Outro() {
           <a
             key={c.label}
             href={c.href}
-            target={c.href.startsWith("http") ? "_blank" : undefined}
+            target={c.href.startsWith("mailto:") ? undefined : "_blank"}
             rel="noreferrer"
             data-cursor
             className="flex items-baseline justify-between gap-4 rounded-xl border border-line px-4 py-3 transition-colors hover:border-ink"
